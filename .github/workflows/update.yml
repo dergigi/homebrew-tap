@@ -1,0 +1,37 @@
+name: Update cask
+on:
+  schedule:
+    - cron: "27 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: update-cask
+  cancel-in-progress: false
+jobs:
+  update:
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        token: [feather-desktop, goop]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -m unittest discover -s script -p 'test_*.py'
+      - run: python3 script/update.py ${{ matrix.token }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Commit release update
+        run: |
+          if git diff --quiet -- Casks/${{ matrix.token }}.rb; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add Casks/${{ matrix.token }}.rb
+          git commit -m 'Update ${{ matrix.token }} release'
+          git push

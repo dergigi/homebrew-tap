@@ -1,0 +1,36 @@
+# Homebrew tap for Feather Desktop and Goop
+
+Install [Feather Desktop](https://github.com/dergigi/feather-desktop) on Apple Silicon with macOS 15 or later.
+
+```sh
+brew install --cask dergigi/tap/feather-desktop
+```
+
+Install [Goop](https://goop.dergigi.com/) on Apple Silicon or Intel.
+
+```sh
+brew install --cask dergigi/tap/goop
+```
+
+If you installed Goop from `dergigi/goop`, you can keep using that tap. Use fully qualified names when both taps are installed.
+
+Both casks download the original GitHub release assets. The apps are ad hoc signed and Apple hasn't notarized them. macOS may ask for approval on first launch.
+
+## Updates
+
+Run `brew update` followed by the upgrade command for your app.
+
+```sh
+brew upgrade --cask dergigi/tap/feather-desktop
+brew upgrade --cask dergigi/tap/goop
+```
+
+The Update cask workflow checks for stable releases hourly and supports manual runs. It compares release checksums with GitHub asset digests before updating either cask.
+
+## Maintenance
+
+```sh
+python3 -m unittest discover -s script
+python3 script/update.py feather-desktop
+python3 script/update.py goop
+```

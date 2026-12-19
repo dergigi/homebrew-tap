@@ -1,6 +1,6 @@
 cask "feather-desktop" do
-  version "0.171.4"
-  sha256 "db25b524cb6fcc6a067e2c86af65f009e1afbf1ff58ec4f92965cdbf1a14fa01"
+  version "0.171.5"
+  sha256 "31f604cea0dbf23eb75375a86d0f4cfc2fd6734363cd16e24498c60a4083fe60"
 
   url "https://github.com/dergigi/feather-desktop/releases/download/v#{version}/Feather-macos-arm64.zip"
   name "Feather Desktop"

@@ -1,4 +1,15 @@
-# Homebrew tap for Feather Desktop and Goop
+# Homebrew tap
+
+## Observatory for Syncthing
+
+[Observatory](https://github.com/dergigi/syncthing-observatory) opens a read-only dashboard for your Syncthing devices in your browser.
+
+```sh
+brew install dergigi/tap/syncthing-observatory
+syncthing-observatory
+```
+
+## Desktop apps
 
 Install [Feather Desktop](https://github.com/dergigi/feather-desktop) on Apple Silicon with macOS 15 or later.
 
@@ -21,6 +32,7 @@ Both casks download the original GitHub release assets. The apps are ad hoc sign
 Run `brew update` followed by the upgrade command for your app.
 
 ```sh
+brew upgrade dergigi/tap/syncthing-observatory
 brew upgrade --cask dergigi/tap/feather-desktop
 brew upgrade --cask dergigi/tap/goop
 ```

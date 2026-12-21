@@ -3,8 +3,8 @@ class SyncthingObservatory < Formula
 
   desc "Read-only dashboard for a Syncthing swarm"
   homepage "https://github.com/dergigi/syncthing-observatory"
-  url "https://github.com/dergigi/syncthing-observatory/archive/refs/tags/v0.3.0.tar.gz"
-  sha256 "c6ad79e4510f21bf1e1bba93955995b8d7eeb892073ccd1b1057980990161de8"
+  url "https://github.com/dergigi/syncthing-observatory/archive/refs/tags/v0.4.0.tar.gz"
+  sha256 "2ed9bbb20bbbcae71b4a15746d7e738d7d17d21490d989f75ccea5e5a58e9299"
   license all_of: ["MIT", "CC-BY-4.0"]
 
   depends_on "python@3.15"

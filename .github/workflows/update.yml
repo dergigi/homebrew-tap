@@ -1,4 +1,4 @@
-name: Update cask
+name: Update tap
 on:
   schedule:
     - cron: "27 * * * *"
@@ -14,7 +14,10 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        token: [feather-desktop, goop]
+        include:
+          - {token: syncthing-observatory, directory: Formula}
+          - {token: feather-desktop, directory: Casks}
+          - {token: goop, directory: Casks}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,9 +32,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       - name: Commit release update
         run: |
-          if git diff --quiet -- Casks/${{ matrix.token }}.rb; then exit 0; fi
+          if git diff --quiet -- ${{ matrix.directory }}/${{ matrix.token }}.rb; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add Casks/${{ matrix.token }}.rb
+          git add ${{ matrix.directory }}/${{ matrix.token }}.rb
           git commit -m 'Update ${{ matrix.token }} release'
           git push

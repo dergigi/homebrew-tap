@@ -12,6 +12,7 @@ INSTALLERS = {
     "goop": {"arm": "goop-macos-arm64.dmg", "intel": "goop-macos-x64.dmg"},
     "feather-desktop": {"sha256": "Feather-macos-arm64.zip"},
 }
+FORMULA = "syncthing-observatory"
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -23,10 +24,15 @@ def fetch(url):
         return response.read()
 
 
-def validated_release(token, release, manifest):
+def stable_tag(release):
     tag = release["tag_name"]
     if release["draft"] or release["prerelease"] or not re.fullmatch(r"v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)", tag):
         raise ValueError("Expected a published stable SemVer release")
+    return tag
+
+
+def validated_release(token, release, manifest):
+    tag = stable_tag(release)
     assets = {a["name"]: a for a in release["assets"]}
     if len(assets) != len(release["assets"]):
         raise ValueError("Duplicate release assets")
@@ -71,19 +77,39 @@ def update_cask(text, version, hashes):
     return text
 
 
+def update_formula(text, version):
+    base = f"https://github.com/dergigi/{FORMULA}/archive/refs/tags/v"
+    pattern = rf'^  url "{re.escape(base)}([0-9.]+)\.tar\.gz"\n  sha256 "([a-f0-9]{{64}})"$'
+    matches = re.findall(pattern, text, re.M)
+    if len(matches) != 1:
+        raise ValueError("Expected one Observatory source archive and checksum")
+    old, _ = matches[0]
+    if version == old:
+        return text
+    if tuple(map(int, version.split("."))) <= tuple(map(int, old.split("."))):
+        raise ValueError("Refusing to downgrade the formula")
+    url = f"{base}{version}.tar.gz"
+    digest = hashlib.sha256(fetch(url)).hexdigest()
+    return re.sub(pattern, f'  url "{url}"\n  sha256 "{digest}"', text, flags=re.M)
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("token", choices=INSTALLERS)
+    parser.add_argument("token", choices=[*INSTALLERS, FORMULA])
     token = parser.parse_args().token
     release = json.loads(fetch(f"https://api.github.com/repos/dergigi/{token}/releases/latest"))
-    tag = release["tag_name"]
-    if not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
-        raise ValueError("Unexpected release tag")
-    manifest = fetch(f"https://github.com/dergigi/{token}/releases/download/{tag}/SHA256SUMS")
-    version, hashes = validated_release(token, release, manifest)
-    path = ROOT / "Casks" / f"{token}.rb"
-    old = path.read_text()
-    new = update_cask(old, version, hashes)
+    tag = stable_tag(release)
+    version = tag[1:]
+    if token == FORMULA:
+        path = ROOT / "Formula" / f"{token}.rb"
+        old = path.read_text()
+        new = update_formula(old, version)
+    else:
+        manifest = fetch(f"https://github.com/dergigi/{token}/releases/download/{tag}/SHA256SUMS")
+        version, hashes = validated_release(token, release, manifest)
+        path = ROOT / "Casks" / f"{token}.rb"
+        old = path.read_text()
+        new = update_cask(old, version, hashes)
     if old != new:
         path.write_text(new)
         print(f"Updated {token} to {version}")

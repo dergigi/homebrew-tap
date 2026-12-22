@@ -37,7 +37,7 @@ brew upgrade --cask dergigi/tap/feather-desktop
 brew upgrade --cask dergigi/tap/goop
 ```
 
-The Update cask workflow checks for stable releases hourly and supports manual runs. It compares release checksums with GitHub asset digests before updating either cask.
+The Update tap workflow checks for stable releases hourly and supports manual runs. It hashes the tagged source archive for new Observatory releases. It compares release checksums with GitHub asset digests before updating either cask.
 
 ## Maintenance
 
@@ -45,4 +45,5 @@ The Update cask workflow checks for stable releases hourly and supports manual r
 python3 -m unittest discover -s script
 python3 script/update.py feather-desktop
 python3 script/update.py goop
+python3 script/update.py syncthing-observatory
 ```
